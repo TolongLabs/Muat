@@ -175,7 +175,24 @@ export interface CheckContext {
   cartons: Carton[]
   /** The REAL obstructions of this van, known to the checker even when a rule is switched off. */
   realObstructions: Obstruction[]
+  /** Active carton-scoped rules (upright, no_stack_on_top, floor_only) are enforced too. Van obstruction rules are ignored: realObstructions is the truth. */
+  rules?: Rule[]
 }
+
+/**
+ * Check definitions (packer must satisfy them; checker enforces them):
+ * - no_overlap: no two placements share volume.
+ * - inside_bay: every box lies inside the bay; total kg <= van.maxLoadKg; placement size is a
+ *   rotation of the carton's true size (measured ?? declared); upright cartons keep h vertical.
+ * - supported: z = 0, or at least 70% of the base area rests on tops of cartons whose top is exactly z.
+ *   Obstructions never count as support.
+ * - unload_order: for a.stop < b.stop (a unloads first): violation if their y-z rectangles overlap
+ *   and b.position.x < a.position.x (b is between a and the rear door), or if their x-y rectangles
+ *   overlap and b sits at or above a's top (b rests on a).
+ * - obstruction: no placement overlaps any real obstruction.
+ * - crush_limit: kg resting directly on a carton <= maxTopLoadKg; nothing on a carton with an active
+ *   no_stack_on_top rule; floor_only cartons have z = 0.
+ */
 
 export interface CheckResult {
   ok: boolean
