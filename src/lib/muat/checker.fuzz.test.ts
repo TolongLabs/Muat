@@ -8,7 +8,7 @@ const plans = 500
 
 const cases = Array.from(generateFuzzCases(MUAT_SEED, plans), (sample) => ({
   ...sample,
-  label: sample.expected ?? 'valid floor grid',
+  label: sample.expected ?? 'valid floor grid'
 }))
 
 describe('seeded checker fuzz', () => {
@@ -32,11 +32,15 @@ describe('seeded checker fuzz', () => {
         supported: 100,
         unload_order: 0,
         obstruction: 100,
-        crush_limit: 0,
-      },
+        crush_limit: 0
+      }
     })
     expect(Array.from(generateFuzzCases(MUAT_SEED, plans))).toEqual(
-      cases.map(({ label, ...sample }) => sample),
+      cases.map((c) => {
+        const sample: Partial<typeof c> = { ...c }
+        delete sample.label
+        return sample
+      })
     )
   })
 })
